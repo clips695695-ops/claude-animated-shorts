@@ -1,0 +1,29 @@
+# Curing Short — delivery notes
+
+## Deliverables
+| what | where |
+|---|---|
+| Story + research (script, facts, citations) | `SCRIPT.md` (repo root) |
+| Remotion project | `proj/src/videos/curing/` (composition `CuringShort`, 2302 frames @ 30 fps = 76.73 s) |
+| Narration | `proj/out/voice/voice.wav` + `words.json` (48 kHz, pause-synced) |
+| Score + SFX mix | `proj/audio/mix.wav` (+ stems + `cues.md` cue sheet) |
+| Final video | `proj/out/curing_final.mp4` (1080x1920 vertical, h264 + AAC) |
+
+## Deviations from the standing rules (flagged)
+1. **`--scale 1.3333` (2K, 1440x2560) not used.** This machine has 2 CPU cores and renders the
+   WebGL scene through software GL (SwiftShader). Measured cost at 1080x1920-equivalent quality:
+   ~9 s/frame (full-quality knobs ~35 s/frame) — a 2K render would need ~12-24 h and is not
+   feasible in this environment. The picture was rendered at 540x960 (`--scale 0.5`, msaa 2,
+   dpr 1) and upscaled to **1080x1920** with lanczos + light unsharp in the mux, keeping the
+   required vertical 9:16 output at Full HD.
+2. **FFmpeg**: the system has no `ffmpeg`; the mux uses the npm-shipped
+   `proj/node_modules/@ffmpeg-installer/linux-x64/ffmpeg`.
+3. **Kenney glTF props were lost** (workspace reset removed `proj/public`); the town/site props
+   are procedural stand-ins built in `build.ts` (`kitProxy`), styled to match the ink-outlined look.
+
+## Mix convention (user standard mix)
+- voice unchanged (gain only, +1.53 dB master applied to all stems), SFX events placed at
+  naive −6 dB relative to the voice stem, music balanced per section ~9.5–12.5 LU under the voice
+  ("+3 dB music" convention as interpreted by the repo template).
+- Master: −15.0 LUFS integrated, true peak −1.2 dBTP, LRA 2.7 (own BS.1770 meter + ffmpeg ebur128
+  cross-check in `proj/audio/cues.md`).

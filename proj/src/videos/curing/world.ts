@@ -119,10 +119,10 @@ export class World {
     R.add(this.hemi, this.sun, this.sun.target, this.fill, this.fill.target);
     this.cloudMaps = { day: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.day.cloud)), golden: [0, 1, 2, 3].map((k) => cloudHD(k, LOOK.golden.cloud)) };
     for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.3, d = 620 + (i % 3) * 60;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }));
+      const a = (i / 9) * Math.PI * 2 + 0.3, d = 950 + (i % 3) * 110;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.cloudMaps.day[i % 4], color: new THREE.Color(1.0, 1.0, 1.0), transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
       const w = 130 + (i % 4) * 30;
-      m.position.set(Math.cos(a) * d, 120 + (i % 4) * 38, Math.sin(a) * d); m.scale.set(w, w / 2, 1);
+      m.position.set(Math.cos(a) * d, 250 + (i % 4) * 95, Math.sin(a) * d); m.scale.set(w, w / 2, 1);
       m.layers.set(NOINK);
       this.clouds.push(m); R.add(m);
     }
@@ -197,18 +197,20 @@ export class World {
         this.smoke.push({ m, mat, top: top as unknown as V3, k: k / n }); R.add(m);
       }
 
-    // the bread-dough board (shot 11): an unlit painted A-board by the slab
+    // the bread-dough board (shot 11): an unlit painted A-board on the kerb beside the slab
     const board = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.26), new THREE.MeshBasicMaterial({ map: ctex("doughSign", 700, 520, (g) => fxDough(new Pen(g))), alphaTest: 0.5, color: 0xe6e6e6 }));
     board.layers.set(NOINK);
-    board.position.set(SIGN_AT[0] - 0.03, D0 + 1.42, SIGN_AT[2]); board.rotation.y = -Math.PI / 2 + 0.35;
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.32, 1.78), M.wood);
-    back.position.set(SIGN_AT[0] + 0.02, D0 + 1.42, SIGN_AT[2]); back.rotation.y = -Math.PI / 2 + 0.35;
+    board.position.set(0, 1.34, 0.045);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.78, 1.32, 0.07), M.wood);
+    back.position.set(0, 1.34, -0.03);
     this.sign.add(board, back);
     for (const s of [-1, 1]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.9, 0.09), M.wood);
-      leg.position.set(SIGN_AT[0] + 0.22 * s, D0 + 0.95, SIGN_AT[2] + 0.62 * s); leg.rotation.x = s * 0.18;
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.85, 0.09), M.wood);
+      leg.position.set(0.62 * s, 0.92, -0.22); leg.rotation.x = 0.24 * -s; leg.rotation.z = 0.1 * s;
       this.sign.add(leg);
     }
+    this.sign.position.set(SIGN_AT[0], D0, SIGN_AT[2]);
+    this.sign.rotation.y = -0.72; // face the shot-11 cameras (from the NW)
     this.sign.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
     R.add(this.sign);
 
@@ -294,6 +296,7 @@ export class World {
     const wet = s.wet;
     this.slabM.map = wet < 0.5 ? concreteDryHD() : concreteHD();
     this.slabM.color.setRGB(0.62 + 0.48 * (1 - wet), 0.63 + 0.45 * (1 - wet), 0.66 + 0.36 * (1 - wet));
+    if (s.light === "golden") this.slabM.color.multiply(new THREE.Color(1.14, 1.03, 0.9));
     this.slabM.needsUpdate = false;
     // ---- foreground framing objects ----
     for (const g of this.fgs) g.o.visible = f >= g.a && f < g.b && g.a < s.b && g.b > s.a;
@@ -323,7 +326,7 @@ export class World {
       a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
       a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
       if (a.mat.emissiveMap) a.mat.emissive.set(tint);
-      a.mesh.castShadow = L.actorShadow;
+      a.mesh.castShadow = false; // blob cards ground the actors; card shadows streak
       used.push(a);
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;

@@ -11,11 +11,12 @@
 
 ## Deviations from the standing rules (flagged)
 1. **`--scale 1.3333` (2K, 1440x2560) not used.** This machine has 2 CPU cores and renders the
-   WebGL scene through software GL (SwiftShader). Measured cost at 1080x1920-equivalent quality:
-   ~9 s/frame (full-quality knobs ~35 s/frame) — a 2K render would need ~12-24 h and is not
-   feasible in this environment. The picture was rendered at 540x960 (`--scale 0.5`, msaa 2,
-   dpr 1) and upscaled to **1080x1920** with lanczos + light unsharp in the mux, keeping the
-   required vertical 9:16 output at Full HD.
+   WebGL scene through software GL (SwiftShader). Measured cost at full quality: ~35 s/frame;
+   a 2K render would need ~24 h and is not feasible in this environment. The picture was
+   rendered at 540x960 (`--scale 0.5`, msaa 0, dpr 1, ink outline pass on, lens/DOF pass off,
+   bloom+grade+grain+vignette on, shadow 512) in resumable 288-frame chunks
+   (`proj/render_chunks.sh`) and upscaled to **1080x1920** with lanczos + light unsharp in the
+   mux, keeping the required vertical 9:16 output at Full HD.
 2. **FFmpeg**: the system has no `ffmpeg`; the mux uses the npm-shipped
    `proj/node_modules/@ffmpeg-installer/linux-x64/ffmpeg`.
 3. **Kenney glTF props were lost** (workspace reset removed `proj/public`); the town/site props

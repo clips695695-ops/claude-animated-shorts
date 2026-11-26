@@ -5,29 +5,32 @@ cel-shaded characters" style — hook, two clues, a rule broken at 2:30 a.m., an
 wakes up erased.
 
 **Deliverable:** `out/the-lockbox-under-the-sundial.mp4` — 66.57 s, 1080 × 1920, 30 fps,
-H.264 High CRF 20 (44 MB), AAC 192 kbps, −14.2 LUFS / −1.4 dBTP, subtitles burned in.
-Poster/thumbnail: `out/poster.jpg`. Contact sheet of the finished cut: `render/qa/contact.jpg`.
+H.264 High CRF 20, AAC 192 kbps 48 kHz, −14.2 LUFS / LRA 1.9, subtitles burned in.
+Poster/thumbnail: `out/poster.jpg`. Frame grid from the finished cut: `render/qa/contact.jpg`.
 
-The WAV stems are deliberately **not** committed (≈80 MB, all synthesised): run
-`build/make_audio.py` then the one-line `loudnorm` in `cues.md` to get `audio/mix.wav` back.
-The five derived keyframes are stored as JPEG q95 (`render/derived/`), which is visually
-identical to the PNGs they were rendered from and keeps the repo light.
+**Everything in the picture is drawn from scratch, frame by frame.** There is not a single
+photograph, generated still, or camera pan over a still in it: no `generate_image` output, no
+Ken Burns move. Each of the 1,997 frames is built as vector geometry — a perspective camera in
+metres, flat-shaded polygons with a three-tone cel ramp, near-plane clipping, an articulated
+2D character rig, and a sky that shifts continuously — then rasterised and encoded.
 
 | file | what it is |
 |---|---|
 | `SCRIPT.md` | final narration, beat sheet, frame-accurate story anchors, craft notes |
-| `PROMPTS.md` | paste-ready scene-by-scene pack for video generators (keyframe + motion + camera + negative prompt), voice direction, subtitle spec |
+| `PROMPTS.md` | paste-ready scene pack (kept for anyone regenerating the look in a video model) |
 | `cues.md` | sound cue sheet, levels, loudness measurements |
-| `subtitles.srt` | 58 subtitle cards, timed to the voice (frame-accurate) |
-| `subtitles.txt` | plain list of the same cards with timecodes, for descriptions/QA |
+| `subtitles.srt` | 74 subtitle cards, timed to the voice (frame-accurate) |
 | `data/timeline.json` | word / chunk / beat timings — the single source of truth for picture *and* sound |
 | `data/anchors.json` | the story anchors every cut and SFX is keyed to |
 | `build/align.py` | fits the VO clips to the target runtime and aligns words to speech |
-| `build/make_derived.py` | builds the keyframes that are made *from* the art (flare, plain, haze, gouge, portrait) |
-| `build/shots.py` | the shot plan: file, timecode, camera keys, grade, effects |
-| `build/render.py` | the renderer: camera moves, grade, grain, subtitles, end card → ffmpeg |
 | `build/make_audio.py` | the whole soundtrack, synthesised from scratch |
-| `../../assets/shots/` | the ten generated keyframes (see "Art" below) |
+| `build/render_vector.py` | the renderer: frames → SVG → ffmpeg, plus `--still` / `--sheet` look checks |
+| `build/vector/engine.py` | camera, near-plane clipping, cel shading, painter's sort, SVG emit |
+| `build/vector/rig.py` | the character rig: skeleton, walk/creep/point/laugh/strain clips, faces |
+| `build/vector/world.py` | sky, sun, ring of light, dunes, ring-built town, palms, dial, lockbox |
+| `build/vector/story.py` | palettes, subtitle burn-in, vignette, crowds, framing helpers |
+| `build/vector/shots_vector.py` | the 18 shots: camera keys, light state, choreography |
+| `render/qa/contact.jpg` | 36 upscaled frames from the delivered master |
 
 ## Rebuild
 
@@ -37,56 +40,56 @@ python3 build/align.py
 # 2. soundtrack               (reads data/timeline.json)
 python3 build/make_audio.py
 ffmpeg -i audio/mix_premaster.wav -af loudnorm=I=-14:TP=-1.5:LRA=9 audio/mix.wav
-# 3. derived keyframes
-python3 build/make_derived.py
-# 4. picture                  (~20 min at 1080p on 2 cores)
-python3 build/render.py
+# 3. picture — 1,997 frames, ~7 min on 2 cores
+python3 build/render_vector.py --render
 ```
 
-`python3 build/render.py --still 44.0 21.5` renders single frames to `render/` for look
-checks; `--start 30 --end 36` renders a slice.
+Look checks: `python3 build/render_vector.py --still 43.9` renders one frame to `/tmp/still.png`;
+`--sheet 18 --start 1.5 --end 65` tiles the whole film into `render/qa/sheet.jpg`.
+`--start / --end` render a slice. The renderer needs `ffmpeg` built with librsvg (the
+`imageio-ffmpeg` wheel is) and the Anton font installed for the subtitle burn-in.
 
 ## How it is put together
 
-- **One clock.** `build/align.py` writes `data/timeline.json`; the picture, the subtitles
-  and every sound event read the same file. Changing a word moves the cut, the card and the
-  cue together — nothing can drift.
-- **Timing from the voice.** The narration was recorded in five beat clips. The script then
-  detects voiced runs, and a small dynamic-programming pass assigns the known word list to
-  those runs by syllable weight, which gives word-level times without a speech recogniser.
-  A +3 % tempo fit lands the read at 182 wpm and 66.57 s.
-- **Camera.** Every shot is a crop through a 2160 × 3840 source: position, zoom and roll are
-  keyframed and eased with a smootherstep, so nothing is ever a static hold; punch words add
-  a decaying two-axis shake.
-- **Look.** Per-shot grade (saturation, contrast, lift, warm/cool bias), radial vignette, a
-  whisper of grain, white flashes on the flare and the reveal, and true bloom only on the
-  ring of light.
-- **Subtitles.** Burned in with Anton, 92 px, white with a 9 px black stroke and a soft
-  shadow, 2–4 words a card, popped with a 4-frame scale so they land with the beat.
-
-## Art
-
-Ten keyframes were generated for this short (`assets/shots/`, `assets/characters/`), plus a
-character sheet used as the reference for every shot the carrier appears in. Five beats are
-built from that art rather than generated fresh (`build/make_derived.py`):
-
-| derived | from | why |
-|---|---|---|
-| `s10_blaze` | the night sky ring | the flare is the same ring, blooming |
-| `s11_wake` | drawn dawn plain + the character sheet figure | "alone in open sand" needs an empty plain |
-| `s15_empty` | drawn dawn plain | "the oasis is gone" |
-| `s12_circle` | the plaza crowd | same crowd, town drowned in morning dust |
-| `s13_109` | the 108-scratch macro | one fresh gouge added, warm morning light |
-| `s05_portrait` | the character sheet close-up | the "he notices" insert |
-| `s16_rule` | the hook lockbox | the final line lands on the box itself |
-
-Swap any of them for a photographed keyframe by pointing `build/shots.py` at the new file —
-the camera, grade and cut stay as they are.
+- **One clock.** `build/align.py` writes `data/timeline.json`; the picture, the subtitles and
+  every sound event read the same file. Changing a word moves the cut, the card and the cue
+  together — nothing can drift. The narration was recorded in five beat clips; the script
+  detects voiced runs and a small dynamic-programming pass assigns the known words to them by
+  syllable weight, giving word-level times without a speech recogniser. A +3 % tempo fit lands
+  the read at 182 wpm over 66.57 s.
+- **A real camera.** `Cam` is a perspective camera in metres (position, target, vertical fov,
+  roll). Every shot is a keyframed move through that camera, eased with a smootherstep, so
+  geometry is re-projected — not cropped — on every frame. Because the frame is 9:16 the
+  horizontal field is only ~20° wide, so actor shots are aimed with `cam_for()`, which orbits a
+  subject and points at its centre.
+- **Cel shading in code.** Normals are dotted with the sun; the result picks one of three tones
+  (lit / mid / shadow) and is then pulled toward the horizon colour by distance. Up-facing
+  surfaces use `|n·l|` so winding order can never flip a floor into shadow. Shadows take a warm
+  bounce from the sand instead of going grey, and each light state also carries a gain and a
+  tint, which is how night actually goes dark.
+- **The world is procedural.** The town is four rings of houses at 20 / 29.5 / 39.5 / 50 m with
+  ring roads and radial spokes between them; dunes are a shaded heightfield ring; palm fronds
+  are leaf shapes that sway with time; the dial is a stone wheel with a turning gnomon, rim
+  blocks and engraved hour ticks, and the sealed iron box sits on the sand at its foot.
+- **Characters are rigs, not pictures.** A figure is a skeleton — hip → knee → ankle,
+  shoulder → elbow → wrist, spine, neck, head — posed in degrees and drawn as tapered limb
+  silhouettes with a capped ink outline. Walk, creep, point, laugh, strain, sit-up and idle are
+  pure functions of time, so feet plant, knees bend and arms counter-swing every frame. Faces
+  blink on their own cycles, eyes track and mouths shape.
+- **The ring of light** is a circle hung in the world at (0, 560, −1300) with a 400 m radius, so
+  tilting up actually finds it in the sky. It dims through the second beat and blazes on the
+  twist, with layered strokes, a bloom and light rays.
+- **Grade.** Per-frame vignette, flash frames on the flare / wake / 109-scratch reveal, and a
+  light temporal grain in the encoder (`noise=alls=3:allf=t+u`).
+- **Subtitles.** Burned in as SVG text with Anton: white, 11 px black stroke, centred at
+  y 1462, ≤3 words a card, popped with a decaying scale on each beat.
 
 ## Notes
 
-- Narration is the user-selected synthetic voice (`voice-00`), 177 wpm as read.
-- The film has no on-screen text except the subtitles and the 1.6 s end card; the title never
-  eats the hook.
+- Narration is the user-selected synthetic voice (`voice-00`), 182 wpm after the tempo fit.
 - Music, wind, sand and every SFX are synthesised in `numpy` — no sample libraries, so the
   short is clear of licensing questions.
+- This cut replaces an earlier still-based assembly. That version's keyframe generator,
+  camera-crop renderer and generated stills have been removed: shipping them alongside a
+  project whose whole point is drawn animation would only invite confusion. `git show 78cb08c`
+  still has them if anyone wants the historical method.

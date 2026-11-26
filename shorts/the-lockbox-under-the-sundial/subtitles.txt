@@ -1,0 +1,80 @@
+# Subtitles — The Lockbox Under the Sundial (cards, in order)
+
+Burned into the delivery. Exact SRT timings live in `subtitles.srt`.
+
+| # | in | out | card |
+|---|---|---|---|
+| 1 | 0:00.24 | 0:01.09 | THERE'S A LOCKBOX |
+| 2 | 0:01.13 | 0:01.97 | UNDER A SUNDIAL |
+| 3 | 0:02.01 | 0:02.94 | IN THE MIDDLE |
+| 4 | 0:03.05 | 0:03.53 | OF TOWN, AND |
+| 5 | 0:03.57 | 0:05.01 | NOBODY'S ALLOWED TO |
+| 6 | 0:05.29 | 0:06.00 | TURN IT BACKWARD. |
+| 7 | 0:06.04 | 0:06.75 | THE OASIS IS |
+| 8 | 0:06.79 | 0:07.32 | BUILT IN RINGS |
+| 9 | 0:07.36 | 0:08.33 | AROUND THAT STONE |
+| 10 | 0:08.43 | 0:09.14 | DIAL, BOX SEALED |
+| 11 | 0:09.18 | 0:09.93 | AT ITS BASE. |
+| 12 | 0:09.97 | 0:10.72 | ONE RULE KEEPS |
+| 13 | 0:10.76 | 0:11.96 | EVERYONE ALIVE: |
+| 14 | 0:12.12 | 0:12.87 | NEVER TURN THE |
+| 15 | 0:12.91 | 0:13.46 | DIAL BACKWARD. |
+| 16 | 0:13.50 | 0:15.05 | AND HIGH ABOVE |
+| 17 | 0:15.09 | 0:16.01 | THE DUNES, THAT |
+| 18 | 0:16.05 | 0:16.63 | FAINT RING OF |
+| 19 | 0:16.67 | 0:17.25 | LIGHT IN THE |
+| 20 | 0:17.29 | 0:17.87 | SKY GETS A |
+| 21 | 0:17.91 | 0:19.31 | LITTLE DIMMER EVERY |
+| 22 | 0:19.35 | 0:19.74 | YEAR. |
+| 23 | 0:19.78 | 0:20.58 | BUT A WATER |
+| 24 | 0:20.62 | 0:21.85 | CARRIER NOTICES TWO |
+| 25 | 0:21.89 | 0:22.53 | WEIRD THINGS. |
+| 26 | 0:22.73 | 0:24.11 | AROUND THE KEYHOLE: |
+| 27 | 0:24.26 | 0:25.10 | A HUNDRED AND |
+| 28 | 0:25.14 | 0:26.46 | EIGHT TINY SCRATCHES. |
+| 29 | 0:26.58 | 0:27.45 | AND A SETTLERS' |
+| 30 | 0:27.49 | 0:28.58 | TABLET SHOWING A |
+| 31 | 0:28.62 | 0:29.26 | MAN WITH HIS |
+| 32 | 0:29.30 | 0:30.16 | EXACT EYES. |
+| 33 | 0:30.20 | 0:30.80 | SO WHEN HIS |
+| 34 | 0:30.84 | 0:31.44 | FRIENDS DARE HIM |
+| 35 | 0:31.48 | 0:32.08 | TO PROVE HE |
+| 36 | 0:32.12 | 0:33.19 | ISN'T SCARED, HE |
+| 37 | 0:33.27 | 0:33.98 | CAN'T SAY NO. |
+| 38 | 0:34.02 | 0:35.44 | AT TWO-THIRTY IN |
+| 39 | 0:35.48 | 0:36.71 | THE MORNING, DURING |
+| 40 | 0:36.75 | 0:37.60 | A GUARD SWAP, |
+| 41 | 0:37.69 | 0:38.23 | HE SNEAKS TO |
+| 42 | 0:38.27 | 0:38.62 | THE DIAL. |
+| 43 | 0:38.66 | 0:39.74 | HE TWISTS IT |
+| 44 | 0:39.78 | 0:40.42 | BACKWARD ONCE. |
+| 45 | 0:40.46 | 0:41.13 | NOTHING. |
+| 46 | 0:41.32 | 0:42.22 | JUST A FAINT |
+| 47 | 0:42.26 | 0:42.56 | SCRATCH. |
+| 48 | 0:42.58 | 0:43.59 | THEN THE RING |
+| 49 | 0:43.63 | 0:44.53 | OF LIGHT BLAZES |
+| 50 | 0:44.57 | 0:45.93 | BRIGHTER THAN EVER. |
+| 51 | 0:45.97 | 0:46.73 | NEXT MORNING HE |
+| 52 | 0:46.77 | 0:47.53 | WAKES UP IN |
+| 53 | 0:47.57 | 0:48.39 | OPEN SAND. |
+| 54 | 0:48.57 | 0:49.38 | THE OASIS IS |
+| 55 | 0:49.42 | 0:49.85 | GONE. |
+| 56 | 0:50.04 | 0:51.17 | THE BUILDINGS ARE |
+| 57 | 0:51.41 | 0:51.71 | GONE. |
+| 58 | 0:51.73 | 0:52.36 | THE WHOLE TOWN |
+| 59 | 0:52.40 | 0:52.95 | STANDS IN A |
+| 60 | 0:52.99 | 0:54.20 | CIRCLE AROUND THE |
+| 61 | 0:54.31 | 0:55.03 | DIAL, STARING AT |
+| 62 | 0:55.07 | 0:55.60 | IT LIKE THEY'VE |
+| 63 | 0:55.64 | 0:56.62 | NEVER SEEN IT |
+| 64 | 0:56.74 | 0:57.05 | BEFORE. |
+| 65 | 0:57.09 | 0:58.53 | AROUND THE KEYHOLE: |
+| 66 | 0:58.57 | 0:59.59 | A HUNDRED AND |
+| 67 | 0:59.75 | 1:00.29 | NINE SCRATCHES. |
+| 68 | 1:00.33 | 1:00.86 | THEN HIS DAD |
+| 69 | 1:00.90 | 1:01.70 | STEPS OUT OF |
+| 70 | 1:01.80 | 1:02.12 | THE CROWD. |
+| 71 | 1:02.16 | 1:03.36 | 'NOBODY TURNS IT |
+| 72 | 1:03.40 | 1:03.70 | BACK. |
+| 73 | 1:03.72 | 1:04.17 | WE'LL BUILD OUR |
+| 74 | 1:04.21 | 1:04.83 | TOWN RIGHT.' |

@@ -1,0 +1,8 @@
+# regenerable audio (rebuild with build/make_audio.py)
+shorts/*/audio/stem_*.wav
+shorts/*/audio/mix_premaster.wav
+shorts/*/audio/vo/*_fit.wav
+shorts/*/render/still_*.png
+shorts/*/render/qa/f_*.jpg
+node_modules/
+__pycache__/

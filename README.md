@@ -31,3 +31,14 @@ Claude then follows `SKILL.md`: topic and facts, then script, then voice, then t
 
 ## License
 The code and docs are MIT (see `LICENSE`). The reference frames are included for style study only.
+
+## Made with this skill
+
+| short | length | folder |
+|---|---|---|
+| **The Lockbox Under the Sundial** — stylised 3D oasis town, 2D cel characters, 108 scratches and a rule nobody breaks | 66.6 s, 1080×1920 | [`shorts/the-lockbox-under-the-sundial/`](shorts/the-lockbox-under-the-sundial/) |
+
+That folder carries the finished MP4, the narration script and beat sheet, the timed
+subtitles, the sound cue sheet, and a paste-ready scene-by-scene prompt pack for video
+generators — plus the whole build (`align.py → make_audio.py → make_derived.py → render.py`)
+so the short can be re-cut or re-voiced without touching the picture.

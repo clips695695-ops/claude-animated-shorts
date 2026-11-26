@@ -295,8 +295,8 @@ export class World {
     // ---- slab wetness: wet = dark + smooth sheen, dry = pale chalk ----
     const wet = s.wet;
     this.slabM.map = wet < 0.5 ? concreteDryHD() : concreteHD();
-    this.slabM.color.setRGB(0.62 + 0.48 * (1 - wet), 0.63 + 0.45 * (1 - wet), 0.66 + 0.36 * (1 - wet));
-    if (s.light === "golden") this.slabM.color.multiply(new THREE.Color(1.14, 1.03, 0.9));
+    this.slabM.color.setRGB(0.44 + 0.56 * (1 - wet), 0.45 + 0.55 * (1 - wet), 0.5 + 0.46 * (1 - wet));
+    if (s.light === "golden") this.slabM.color.multiply(new THREE.Color(1.38, 1.16, 0.85));
     this.slabM.needsUpdate = false;
     // ---- foreground framing objects ----
     for (const g of this.fgs) g.o.visible = f >= g.a && f < g.b && g.a < s.b && g.b > s.a;

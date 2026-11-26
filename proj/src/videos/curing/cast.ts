@@ -249,6 +249,9 @@ const hoseCrew = (id: number, t: number, cam: CamInfo, out: Stage) => {
   blob(out, tx2, ty2, tz2);
   // the spray: fan of droplets from the nozzle to the slab + rings where it lands
   const nx = dx - 1.05 + 0.35 * sweep, nz = dz - 0.75;
+  // water only flows while the story says so: the hook (flash-forward), after he grabs the hose, the Friday soak
+  const watering = id === 1 || (t >= 17.3 && t < 21.15) || (t >= 24.5 && t < 27.35);
+  if (!watering) return;
   for (let n = 0; n < 2; n++) {
     const u = q((t * 1.1 + n * 0.5) % 1, 4);
     out.fx.push({ key: `spray${u}`, cw: 800, ch: 700, draw: (p) => fxSpray(p, u), x: nx - 0.5, y: SY + 0.9, z: nz - 0.35,

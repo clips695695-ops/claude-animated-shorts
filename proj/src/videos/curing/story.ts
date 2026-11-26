@@ -133,7 +133,7 @@ const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({
 
 // ---- framings (f -> camera); each pushes in from the frame its key starts ----
 // shot 1 (hook): water hits the slab -> Daz on the hose (MS) -> wide 3/4 of the crew + slab
-const S1a = (f: number) => dolly([4.6, SY + 0.55, -41.2], [2.9, SY + 0.18, -43.4], pushK(f, 0, 0.0028), { fov: 37 });
+const S1a = (f: number) => dolly([4.9, SY + 0.95, -40.4], [3.05, SY + 0.5, -45.2], pushK(f, 0, 0.0028), { fov: 42 }); // water hits the slab: spray + landing rings in frame, Daz at the right edge
 const S1b = (f: number) => dolly([8.2, SY + 1.45, -40.0], [3.4, SY + 1.32, -44.6], pushK(f, 58, 0.0022), { fov: 40, roll: -0.03 });
 const S1c = (f: number) => dolly([14.5, SY + 2.35, -35.6], [-0.5, SY + 1.15, -50], pushK(f, 138, 0.0018), { fov: 45, roll: 0.035 });
 // shot 2 (setting): aerial over the river -> drop toward the slab -> low along the fresh slab

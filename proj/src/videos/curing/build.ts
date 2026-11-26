@@ -852,3 +852,148 @@ export const buildSite = (root: THREE.Object3D) => {
 
 /** keep-out for buildTown: no houses on the building site */
 export const inSite = (x: number, z: number) => x > -22 && x < 28 && z > -86 && z < -33;
+
+
+// ---- fallback kit: procedural stand-ins when the glTF library is absent ----
+/** fills `kit` with simple ink-friendly props at roughly the library's scale (1-1.5 units tall) */
+export const kitProxy = (kit: Kit) => {
+  const leaf = lam("proxyLeaf", () => ({ color: "#4e9a51" })), leaf2 = lam("proxyLeaf2", () => ({ color: "#3f8447" }));
+  const bark = lam("proxyBark", () => ({ color: "#7a5c42" })), dark = lam("proxyDark", () => ({ color: "#464453" }));
+  const put = (n: string, g: THREE.Group) => { if (!kit[n]) kit[n] = g; };
+  const ball = (x: number, y: number, r: number, sx: number, sy: number, mat: THREE.Material) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), mat);
+    m.position.set(x, y, 0); m.scale.set(sx, sy, sx); return m;
+  };
+  const trunk = (h: number) => {
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.07 * h, 0.11 * h, h * 0.55, 8), bark);
+    tr.position.y = h * 0.27; return tr;
+  };
+  for (const [n, h] of [["tree_oak", 1.5], ["tree_default", 1.4], ["tree-high-round", 1.8], ["tree_detailed", 1.55], ["tree", 1.35]] as const) {
+    const g = new THREE.Group();
+    g.add(trunk(h), ball(0, h * 0.75, h * 0.38, 1, 0.9, leaf), ball(-h * 0.22, h * 0.62, h * 0.27, 1, 0.85, leaf2), ball(h * 0.24, h * 0.66, h * 0.25, 1, 0.9, leaf));
+    put(n, g);
+  }
+  {
+    const h = 1.1, g = new THREE.Group();
+    g.add(trunk(h), ball(0, h * 0.7, h * 0.5, 1.15, 0.8, leaf), ball(h * 0.3, h * 0.55, h * 0.3, 1, 0.8, leaf2));
+    put("tree_fat", g);
+  }
+  {
+    const g = new THREE.Group(), h = 1.6;
+    for (let i = 0; i < 3; i++) {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(h * (0.42 - i * 0.1), h * 0.5, 10), i % 2 ? leaf2 : leaf);
+      c.position.y = h * (0.32 + i * 0.26); g.add(c);
+    }
+    g.add(trunk(0.5));
+    put("tree_cone", g);
+  }
+  for (const [n, r] of [["plant_bushLarge", 0.5], ["plant_bushDetailed", 0.42], ["plant_bush", 0.32]] as const) {
+    const g = new THREE.Group();
+    g.add(ball(0, r * 0.7, r, 1.15, 0.85, leaf), ball(r * 0.8, r * 0.5, r * 0.62, 1, 0.85, leaf2), ball(-r * 0.8, r * 0.48, r * 0.55, 1, 0.85, leaf2));
+    put(n, g);
+  }
+  {
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.85, 0.55), leaf); m.position.y = 0.42; g.add(m);
+    put("hedge", g);
+  }
+  for (const [n, c] of [["flower_redA", "#d9453e"], ["flower_yellowA", "#f0c02e"], ["flower_purpleA", "#9c5fc9"]] as const) {
+    const g = new THREE.Group();
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.3, 5), leaf2); st.position.y = 0.15; g.add(st);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), lam("fl_" + n, () => ({ color: c }))); hd.position.y = 0.33; g.add(hd);
+    put(n, g);
+  }
+  for (const [n, hgt] of [["grass_large", 0.42], ["grass", 0.26]] as const) {
+    const g = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const bl = new THREE.Mesh(new THREE.ConeGeometry(0.035, hgt, 4), leaf2);
+      bl.position.set((i - 1.5) * 0.07, hgt / 2, (i % 2) * 0.06); bl.rotation.z = (i - 1.5) * 0.22; g.add(bl);
+    }
+    put(n, g);
+  }
+  {
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 12), leaf); m.position.y = 0.03; g.add(m);
+    put("lily_large", g);
+  }
+  {
+    const g = new THREE.Group();
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.95, 8), dark); p.position.y = 0.48; g.add(p);
+    const lb = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.22), lam("proxyLamp", () => ({ color: "#f5d97c", emissive: "#6b5113" }))); lb.position.y = 1.02; g.add(lb);
+    put("lantern", g);
+  }
+  {
+    const g = new THREE.Group();
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.4, 0.55), lam("proxyCart", () => ({ color: "#8a5c33" }))); bd.position.y = 0.55; g.add(bd);
+    for (const s of [-1, 1]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.07, 12), dark);
+      w.rotation.z = Math.PI / 2; w.position.set(0, 0.3, s * 0.32); g.add(w);
+    }
+    put("cart", g);
+  }
+  for (const [n, c] of [["stall-red", "#c7473d"], ["stall-green", "#3e8a52"]] as const) {
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.1, 0.75), lam("st_" + n, () => ({ color: "#c9b08a" }))); top.position.y = 0.72; g.add(top);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const lg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, 0.07), bark); lg.position.set(sx * 0.52, 0.36, sz * 0.28); g.add(lg);
+    }
+    const aw = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.09, 0.95), lam("awn_" + n, () => ({ color: c }))); aw.position.y = 1.35; g.add(aw);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const pp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.05), bark); pp.position.set(sx * 0.58, 1.05, sz * 0.38); g.add(pp);
+    }
+    put(n, g);
+  }
+  {
+    const g = new THREE.Group();
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.4), bark); seat.position.y = 0.42; g.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.32, 0.06), bark); back.position.set(0, 0.72, -0.18); back.rotation.x = -0.12; g.add(back);
+    for (const sx of [-1, 1]) {
+      const lg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 0.35), bark); lg.position.set(sx * 0.48, 0.21, 0); g.add(lg);
+    }
+    put("stall-bench", g);
+  }
+  for (const [n, c] of [["banner-red", "#c7473d"], ["banner-green", "#3e8a52"]] as const) {
+    const g = new THREE.Group();
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.7, 8), dark); pl.position.y = 0.85; g.add(pl);
+    const cl = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.05), lam("bn_" + n, () => ({ color: c }))); cl.position.set(0.3, 1.15, 0); g.add(cl);
+    put(n, g);
+  }
+  {
+    const g = new THREE.Group();
+    const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.5, 10), lam("proxyMill", () => ({ color: "#cbb694" }))); tw.position.y = 0.75; g.add(tw);
+    const hub = new THREE.Group(); hub.position.y = 1.62;
+    for (let i = 0; i < 4; i++) {
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.05, 0.05), bark);
+      bl.position.set(0, 0.55, 0); bl.rotation.z = (i * Math.PI) / 2;
+      const pv = new THREE.Vector3(0, 0.55, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), (i * Math.PI) / 2);
+      bl.position.copy(pv); g2rot(bl, (i * Math.PI) / 2); hub.add(bl);
+    }
+    g.add(hub); put("windmill", g);
+    function g2rot(m: THREE.Mesh, a: number) { m.rotation.z = a; }
+  }
+  {
+    const g = new THREE.Group();
+    const h = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.28, 0.5), lam("proxyCanoe", () => ({ color: "#b06b3c" }))); h.position.y = 0.16; g.add(h);
+    put("canoe", g);
+  }
+  {
+    const g = new THREE.Group();
+    const st = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.09, 0.5), lam("proxyBench", () => ({ color: "#7b6448" }))); st.position.y = 0.5; g.add(st);
+    for (const sx of [-1, 1]) {
+      const lg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.42), dark); lg.position.set(sx * 0.55, 0.25, 0); g.add(lg);
+    }
+    put("busBench", g);
+  }
+  {
+    const g = new THREE.Group();
+    const hy = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.55, 10), lam("proxyHyd", () => ({ color: "#c7473d" }))); hy.position.y = 0.28; g.add(hy);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), dark); cap.position.y = 0.58; g.add(cap);
+    put("hydrant", g);
+  }
+  {
+    const g = new THREE.Group();
+    const bd2 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.05, 0.75), lam("proxyBus", () => ({ color: "#e8b34c" }))); bd2.position.y = 0.85; g.add(bd2);
+    const rw = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.09, 0.92), lam("proxyBusA", () => ({ color: "#c7473d" }))); rw.position.y = 1.46; g.add(rw);
+    put("busStall", g);
+  }
+};

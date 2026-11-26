@@ -214,7 +214,7 @@ const sprayAt = (x: number, z: number, sweep: number): V3 => [x - 1.05 + 0.35 * 
 const hoseCrew = (id: number, t: number, cam: CamInfo, out: Stage) => {
   const sweep = Math.sin(t * 0.9);
   // placements vary a little per shot so the two dialogue CUs frame differently
-  const spots: { daz: V3; ray: V3; tom: V3; dazYaw: number } = {
+  const spots: { daz: number[]; ray: number[]; tom: number[]; dazYaw: number } = {
     1: { daz: [4.2, SY, -44.2], ray: [8.6, SY, -42.4], tom: [-1.2, SY, -47.6], dazYaw: -2.3 },
     3: { daz: [5.6, SY, -43.6], ray: [9.3, SY, -41.2], tom: [-1.6, SY, -48.2], dazYaw: -2.2 },
     4: { daz: [4.3, SY, -45.2], ray: [8.4, SY, -41.9], tom: [0.4, SY, -49.5], dazYaw: -2.35 },

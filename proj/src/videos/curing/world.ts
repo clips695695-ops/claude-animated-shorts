@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile } from "remotion";
-import { Batch, boxGeo, V, lam, buildTown, buildSite, Kit, Ray, kitClone } from "./build";
+import { Batch, boxGeo, V, lam, buildTown, buildSite, Kit, Ray, kitClone, kitProxy } from "./build";
 import { beam, bed, rep, ctex, stoneHD, cobbleHD, grassHD, waterNear, waterFar, cloudHD, concreteHD, concreteDryHD } from "./paint";
 import { Pen, fxDough } from "./toon";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
@@ -22,7 +22,11 @@ export const loadKit = () => {
   if (!kitP) {
     const loader = new GLTFLoader();
     kitP = Promise.all(KENNEY.map((n) => loader.loadAsync(staticFile(`bridge/kenney/${n}.glb`)).then((g) => [n, g.scene] as const).catch(() => [n, null] as const)))
-      .then((list) => Object.fromEntries(list.filter((e) => e[1]).map(([n, s]) => [n, s!])) as Kit);
+      .then((list) => {
+        const kit = Object.fromEntries(list.filter((e) => e[1]).map(([n, s]) => [n, s!])) as Kit;
+        kitProxy(kit);
+        return kit;
+      });
   }
   return kitP;
 };

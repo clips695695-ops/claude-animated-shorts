@@ -1,0 +1,6 @@
+node_modules/
+venv/
+remotion-tmp/
+proj/out/
+proj/dist/
+__pycache__/

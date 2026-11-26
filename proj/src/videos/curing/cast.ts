@@ -160,7 +160,7 @@ const lidAt = (t: number, i: number, swaps: number[] = []) => {
   }
   return 0;
 };
-const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
+const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v, 24) : v));
 
 type Who = { i: number; o: Outfit; okey: string };
 const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place => {
@@ -237,7 +237,7 @@ const hoseCrew = (id: number, t: number, cam: CamInfo, out: Stage) => {
   const rv = viewOf(cam, rx, rz, 0, -1);
   const gest = id === 5 ? Math.max(0, Math.sin(t * 2.4)) : 0;
   out.places.push(person(cam, who(99, 0), rx, ry, rz, rv, {
-    mode: "stand", expr: rayExpr, wave: id === 5 ? q(gest, 24) : undefined, blink: lidAt(t, 99, [KEY.no, KEY.keepwet]),
+    mode: "stand", expr: rayExpr, wave: id === 5 ? q(gest, 3) : undefined, blink: lidAt(t, 99, [KEY.no, KEY.keepwet]),
     look: id === 5 ? -1 : 0,
   }, {}));
   blob(out, rx, ry, rz, 1.04);
@@ -250,7 +250,7 @@ const hoseCrew = (id: number, t: number, cam: CamInfo, out: Stage) => {
   // the spray: fan of droplets from the nozzle to the slab + rings where it lands
   const nx = dx - 1.05 + 0.35 * sweep, nz = dz - 0.75;
   for (let n = 0; n < 2; n++) {
-    const u = q((t * 1.1 + n * 0.5) % 1, 30);
+    const u = q((t * 1.1 + n * 0.5) % 1, 4);
     out.fx.push({ key: `spray${u}`, cw: 800, ch: 700, draw: (p) => fxSpray(p, u), x: nx - 0.5, y: SY + 0.9, z: nz - 0.35,
       w: 1.8, h: 1.58, rot: -0.15 + 0.1 * sweep });
   }
@@ -287,18 +287,18 @@ const bootBeat = (id: number, t: number, cam: CamInfo, out: Stage) => {
   const u = clamp01((t - KEY.drags + 0.3) / 3.2);
   const bx = 4.6 - 2.6 * u, bz = -44.0 - 1.4 * u;
   const bootW = 3.3;
-  out.fx.push({ key: "boot", cw: 700, ch: 420, draw: (p) => fxBoots(p, q(u, 20)), x: bx, y: SY + 0.62, z: bz,
+  out.fx.push({ key: "boot", cw: 700, ch: 420, draw: (p) => fxBoots(p, q(u, 5)), x: bx, y: SY + 0.62, z: bz,
     w: bootW, h: bootW * (420 / 700), rot: -0.12 });
   // dust puffs along the drag
   if (u > 0.05 && u < 0.98) for (let n = 0; n < 3; n++) {
-    const uu = q((t * 1.4 + n * 0.31) % 1, 24);
+    const uu = q((t * 1.4 + n * 0.31) % 1, 4);
     out.fx.push({ key: `puff${uu}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, uu), x: bx - 1.2 - n * 0.5, y: SY + 0.35, z: bz - 0.4 + n * 0.3,
       w: 1.1 + 0.8 * uu, h: 0.9 + 0.6 * uu, rot: n * 1.2, soft: true });
   }
   // the top lets go just before "comes off"
   const gu = clamp01((t - FLAKE_T) / 1.1);
   if (gu > 0 && gu < 1) for (let n = 0; n < 2; n++)
-    out.fx.push({ key: `flakes${q(gu, 20)}_${n}`, cw: 700, ch: 700, draw: (p) => fxFlakes(p, q(gu, 20)), x: bx - 1.9, y: SY + 0.5, z: bz - 0.8,
+    out.fx.push({ key: `flakes${q(gu, 5)}_${n}`, cw: 700, ch: 700, draw: (p) => fxFlakes(p, q(gu, 5)), x: bx - 1.9, y: SY + 0.5, z: bz - 0.8,
       w: 3.4 + n * 1.1, h: 3.4 + n * 1.1, rot: n * 0.8 });
 };
 
@@ -321,7 +321,7 @@ const slabDamage = (crack: number, t: number, out: Stage) => {
 /** heat shimmer over the slab (shot 3) */
 const heatHaze = (t: number, out: Stage) => {
   for (let n = 0; n < 3; n++) {
-    const u = q((t * 0.25 + n * 0.33) % 1, 30);
+    const u = q((t * 0.25 + n * 0.33) % 1, 4);
     out.fx.push({ key: `steam${u}`, cw: 600, ch: 400, draw: (p) => fxSteam(p, u), x: 3.5 + n * 3.6, y: SY + 1.7, z: -44.5 - n * 1.8,
       w: 5.2, h: 3.5, rot: 0.02 * n, soft: true });
   }
@@ -335,7 +335,7 @@ const crystals = (t: number, out: Stage) => {
     // the crack runs roughly through (3.3, -45.9): crystals past it die after the beat
     const dead = died && x < 4.4 && z < -45.3;
     if (dead) continue;
-    const u = q((t * 0.5 + x * 0.13 + z * 0.07) % 1, 30);
+    const u = q((t * 0.5 + x * 0.13 + z * 0.07) % 1, 4);
     out.fx.push({ key: `glit${u}_${dead ? 1 : 0}`, cw: 700, ch: 500, draw: (p) => fxGlitter(p, u), x, y: SY + 0.35, z,
       w: 1.9, h: 1.35, rot: 0.2 * Math.sin(t + x), soft: true });
   }
@@ -363,11 +363,11 @@ const burlapCrew = (t: number, cam: CamInfo, out: Stage) => {
   }
   // mist cards drifting over the strip + a small spray at the hose
   for (let n = 0; n < 4; n++) {
-    const u = q((t * 0.55 + n * 0.24) % 1, 30);
+    const u = q((t * 0.55 + n * 0.24) % 1, 4);
     out.fx.push({ key: `mist${u}`, cw: 700, ch: 500, draw: (p) => fxMist(p, u), x: 3.2 + n * 2.6, y: SY + 0.9, z: -45.8 - n * 1.3,
       w: 4.2, h: 3.0, rot: 0.15 * n, soft: true });
   }
-  const su = q((t * 1.1) % 1, 30);
+  const su = q((t * 1.1) % 1, 4);
   out.fx.push({ key: `spray${su}`, cw: 800, ch: 700, draw: (p) => fxSpray(p, su), x: 10.4, y: SY + 0.8, z: -45.6, w: 2.2, h: 1.9, rot: -0.2 });
 };
 
@@ -392,14 +392,14 @@ const waterCrew = (t: number, cam: CamInfo, out: Stage) => {
   blob(out, x2, D0, z2);
   // spray + rings
   const nx = dx - 1.05, nz = dz - 0.75;
-  const su = q((t * 1.05) % 1, 30);
+  const su = q((t * 1.05) % 1, 4);
   out.fx.push({ key: `spray${su}`, cw: 800, ch: 700, draw: (p) => fxSpray(p, su), x: nx, y: SY + 0.75, z: nz, w: 2.6, h: 2.27, rot: -0.15 });
   for (let n = 0; n < 2; n++) {
     const u = q(((t * 0.7 + n * 0.44) % 1), 30);
     out.fx.push({ key: `ring${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: nx - 1.8 - n * 0.8, y: SY + 0.02, z: nz - 1.4 - n * 0.9, w: 1.8 + 1.2 * u, h: 1.8 + 1.2 * u, flat: true });
   }
   // can pour: small splash card near Ray
-  const cu2 = q((t * 0.8 + 0.2) % 1, 30);
+  const cu2 = q((t * 0.8 + 0.2) % 1, 4);
   out.fx.push({ key: `ring${cu2}`, cw: 600, ch: 600, draw: (p) => fxRing(p, cu2), x: rx - 1.1, y: SY + 0.02, z: rz - 1.2, w: 1.5 + u2(cu2), h: 1.5 + u2(cu2), flat: true });
 };
 const u2 = (x: number) => 1.1 * x;
@@ -425,7 +425,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
 export const burstFx = (t: number, at: V3, out: Stage) => {
   if (t >= FLAKE_T && t < FLAKE_T + 0.45) {
     const u = (t - FLAKE_T) / 0.45;
-    out.fx.push({ key: `bigburst${q(u, 30)}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, q(u, 30)), x: at[0], y: at[1] + 0.12, z: at[2] - 0.15, w: 1.6, h: 1.6 });
+    out.fx.push({ key: `bigburst${q(u, 5)}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, q(u, 5)), x: at[0], y: at[1] + 0.12, z: at[2] - 0.15, w: 1.6, h: 1.6 });
   }
 };
 export { FPS };

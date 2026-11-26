@@ -17,7 +17,7 @@ export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
-  build?: Build;
+  build?: Build; vest?: string; stubble?: boolean;
 };
 type P2 = [number, number];
 
@@ -55,6 +55,10 @@ export const OFFICER: Outfit = { ...RIFLEMAN, hat: "shako_tall", buttons: "#e8c4
 export const KID: Outfit = { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", build: "kid" };
 export const PARENT: Outfit = { jacket: "#7b5ac9", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#5a3b2a" };
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
+// our crew: Ray (foreman, white hat, grey shirt), Daz (young, orange hi-vis), Tom (blue shirt, yellow hat)
+export const RAY: Outfit = { jacket: "#7d8592", pants: "#3b3f52", boots: "#2c2c34", hat: "hardhat", cap: "#e8e4da", belt: "#6a4a2c", buttons: "#c9ccd2", moustache: "#8a8a8a", stubble: true };
+export const DAZ: Outfit = { jacket: "#e8862c", pants: "#3b4b6b", boots: "#2c2c34", hat: "hardhat", cap: "#f2c531", vest: "#f5e04a", buttons: "#d9dde0" };
+export const TOM: Outfit = { jacket: "#4a6fa8", pants: "#4a4438", boots: "#2c2c34", hat: "hardhat", cap: "#f2c531", buttons: "#c9ccd2", moustache: "#4a3426" };
 
 export const soldier = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
   const o: Outfit = { ...RIFLEMAN, skin: SKINS[v % 4] };
@@ -377,6 +381,23 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
+  } else if (o.hat === "hardhat") {
+    const col = o.cap ?? "#f2c531", yb = crown + 0.32 * HH, wt = 50 * u, deg = (a * 180) / Math.PI;
+    // dome: half ellipse from brim line over the crown
+    const dome = R([...Array.from({ length: 13 }, (_, i) => {
+      const th = Math.PI * (i / 12);
+      return [cx + wt * 1.02 * Math.cos(th) * (1 - 0.12 * Math.abs(Math.cos(th))), yb - 0.52 * HH * Math.sin(th)] as P2;
+    })]);
+    p.shadedFill(dome, col, mul(col, SH_FELT), light, wt, 0.4);
+    // brim: wide shallow ellipse band at the brim line
+    const [b0x, b0y] = R([[cx + (side ? 10 * u : 0), yb + 2 * u]])[0];
+    p.ell(b0x, b0y, side ? 58 * u : 62 * u, 0.085 * HH, shade(col, 0.88), ow, side ? 0 : 180, side ? 360 : 360, deg);
+    p.poly(dome, null, ow);
+    // top ridge
+    const [r0x, r0y] = R([[cx - (side ? 26 * u : 0), yb - 0.52 * HH]])[0];
+    const [r1x, r1y] = R([[cx + (side ? 30 * u : 0), yb - 0.5 * HH]])[0];
+    p.stroke([[r0x, r0y + 3 * u], [(r0x + r1x) / 2, (r0y + r1y) / 2 - 2 * u], [r1x, r1y + 3 * u]], 2.2 * u, shade(col, 0.72));
+  } else if (o.hat === "zzz") {
   } else if (o.hat === "cap" || o.hat === "hair") {
     const cut = crown + (o.hat === "cap" ? 0.3 : 0.42) * HH;
     const keep = (x: number, y: number) => y < cut || (side && o.hat === "hair" && x < cx - 6 * u && y < hc + 0.42 * H.b);
@@ -424,7 +445,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number];
+export type Prop = null | "icecream" | "shako" | "can" | ["hammer" | "trowel" | "hose", number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -523,8 +544,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
-    } else if (Array.isArray(prop)) {
-      const S = sh(1), k = clamp(prop[1], 0, 1);
+    } else if (Array.isArray(prop) || prop === "can") {
+      const S = sh(1), k = Array.isArray(prop) ? clamp(prop[1], 0, 1) : 0.4;
       const E = lerp2([tcx + 1.1 * T.a + 10 * u, S[1] - 0.15 * HH], [tcx + 1.2 * T.a + 10 * u, S[1] + 0.3 * HH], k);
       const Hd = lerp2([tcx + 1.15 * T.a + 14 * u, S[1] - 0.55 * HH], [tcx + 1.45 * T.a + 22 * u, S[1] + 0.35 * HH], k);
       arms.push({ pts: [S, E, Hd], front: true });
@@ -567,6 +588,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
+    if (o.vest) {
+      // hi-vis vest over the jacket: two front panels + one reflective band
+      p.clip(tp, () => {
+        for (const sd of [-1, 1]) p.poly([[tcx + sd * 0.18 * T.a, chin + 0.08 * HH], [tcx + sd * 0.92 * T.a, chin + 0.14 * HH],
+          [tcx + sd * 0.86 * T.a, torsoBot - 0.06 * HH], [tcx + sd * 0.16 * T.a, torsoBot - 0.02 * HH]], o.vest!, 0);
+        const yb = chin + 0.42 * HH;
+        for (const sd of [-1, 1]) p.poly([[tcx + sd * 0.16 * T.a, yb], [tcx + sd * 0.9 * T.a, yb + 2 * u],
+          [tcx + sd * 0.9 * T.a, yb + 11 * u], [tcx + sd * 0.16 * T.a, yb + 9 * u]], "#e8eef4", 0);
+      });
+    }
     p.inkRing(tp, ow, thick);
   }
   // in front of the body: hands holding props
@@ -577,11 +608,30 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.poly([[hx - 8 * u, hy - 12 * u], [hx + 8 * u, hy - 12 * u], [hx, hy + 7 * u]], "#e0a35a", 1.8 * u);
       p.ell(hx, hy - 19 * u, 11 * u, 10 * u, "#f7c6d9", 2.2 * u);
       p.dot(hx, hy, 5.5 * u);
-    } else if (Array.isArray(prop)) {
+    } else if (Array.isArray(prop) && prop[0] === "hammer") {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
       const Rh = (pts: P2[]) => rotPts(pts, ang, hx, hy);
       p.band(Rh([[hx, hy + 12 * u], [hx, hy - 44 * u]]), "#8a5a34", 5 * u, 1.5 * u, "round");
       p.poly(Rh([[hx - 12 * u, hy - 58 * u], [hx + 20 * u, hy - 58 * u], [hx + 20 * u, hy - 42 * u], [hx - 12 * u, hy - 42 * u]]), "#7d848c", 2.2 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (Array.isArray(prop) && prop[0] === "trowel") {
+      const ang = rad(-125 + 40 * clamp(prop[1], 0, 1));
+      const Rt = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+      p.band(Rt([[hx, hy + 8 * u], [hx, hy - 18 * u]]), "#8a5a34", 4.5 * u, 1.4 * u, "round");
+      p.poly(Rt([[hx - 22 * u, hy - 20 * u], [hx + 22 * u, hy - 22 * u], [hx + 16 * u, hy - 52 * u], [hx - 12 * u, hy - 50 * u]]), "#c2c8cf", 2.2 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (Array.isArray(prop) && prop[0] === "hose") {
+      const ang = rad(-24 + 10 * clamp(prop[1], 0, 1));
+      const Rh = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+      // green hose curls from below the hand; brass nozzle points forward-down
+      p.line(Rh([[hx - 6 * u, hy + 42 * u], [hx - 16 * u, hy + 16 * u], [hx - 2 * u, hy + 4 * u]]), "#2f7a46", 8 * u);
+      p.band(Rh([[hx, hy + 4 * u], [hx + 14 * u, hy - 16 * u]]), "#8a7a3c", 5.5 * u, 1.5 * u, "round");
+      p.ell(hx, hy, 5.5 * u, 5.5 * u, "#8a7a3c", 1.6 * u);
+    } else if (prop === "can") {
+      const Rh = (pts: P2[]) => rotPts(pts, rad(-18), hx, hy);
+      p.poly(Rh([[hx - 20 * u, hy - 22 * u], [hx + 18 * u, hy - 26 * u], [hx + 14 * u, hy + 8 * u], [hx - 16 * u, hy + 10 * u]]), "#5a86b8", 2.4 * u);
+      p.line(Rh([[hx + 12 * u, hy - 22 * u], [hx + 38 * u, hy - 40 * u]]), "#5a86b8", 5 * u);
+      p.line(Rh([[hx - 6 * u, hy - 28 * u], [hx + 2 * u, hy - 44 * u], [hx + 14 * u, hy - 30 * u]]), "#4a6f98", 3.6 * u);
       p.dot(hx, hy, 5.5 * u);
     }
   }
@@ -709,6 +759,14 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
     if (!o.dress) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
+  if (o.vest) {
+    p.clip(tp, () => {
+      p.poly([[tcx - 0.85 * T.a, chin + 0.1 * HH], [tcx + 0.85 * T.a, chin + 0.1 * HH],
+        [tcx + 0.85 * T.a, torsoBot - 0.04 * HH], [tcx - 0.85 * T.a, torsoBot - 0.04 * HH]], o.vest!, 0);
+      const yb = chin + 0.42 * HH;
+      p.poly([[tcx - 0.9 * T.a, yb], [tcx + 0.9 * T.a, yb], [tcx + 0.9 * T.a, yb + 10 * u], [tcx - 0.9 * T.a, yb + 10 * u]], "#e8eef4", 0);
+    });
+  }
   p.inkRing(tp, ow, thick);
   if (rifle) {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
@@ -906,4 +964,136 @@ export const fxBlob = (p: Pen, col: string) => {
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   for (const [r, k] of [[0, 0], [0.5, 0.04], [0.64, 0.18], [0.76, 0.42], [0.87, 0.72], [0.95, 0.92], [1, 1]] as const) gr.addColorStop(r, mix(col, WHITE, k));
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+};
+
+
+// ---------------- curing-short effects ----------------
+/** crack network on the slab, drawn top-down on a 900 x 900 canvas; u = 0..1 growth */
+export const fxCrack = (p: Pen, u: number) => {
+  const g = p.g;
+  g.save();
+  const lines: P2[][] = [
+    [[80, 120], [220, 260], [310, 300], [430, 470], [520, 540], [700, 640], [830, 810]],
+    [[430, 470], [560, 420], [640, 330], [790, 280]],
+    [[310, 300], [340, 180], [280, 60]],
+    [[520, 540], [420, 640], [370, 800]],
+    [[700, 640], [800, 560], [880, 540]],
+    [[220, 260], [120, 340], [40, 330]],
+    [[560, 420], [620, 520], [580, 640]],
+    [[340, 180], [470, 130], [560, 40]],
+  ];
+  for (let i = 0; i < lines.length; i++) {
+    const pts = lines[i], w = Math.max(0, Math.min(1, u * 1.35 - i * 0.06));
+    if (w <= 0.02) continue;
+    const n = Math.max(2, Math.ceil(pts.length * w));
+    p.stroke(pts.slice(0, n), 9 * (i < 2 ? 1 : 0.7), "#3d3230");
+    p.stroke(pts.slice(0, n), 4.2 * (i < 2 ? 1 : 0.7), "#6b5b52");
+  }
+  // hairline crazing around the main cracks
+  if (u > 0.5) for (let i = 0; i < 10; i++) {
+    const a = (i * 2.399) % (Math.PI * 2), r0 = 210 + 220 * ((i * 0.37) % 1);
+    const x0 = 450 + Math.cos(a) * r0, y0 = 450 + Math.sin(a) * r0;
+    p.stroke([[x0, y0], [x0 + 28 * Math.cos(a + 1.3), y0 + 28 * Math.sin(a + 1.3)], [x0 + 52 * Math.cos(a + 2.1), y0 + 52 * Math.sin(a + 2.1)]], 2.6, "#5a4c44");
+  }
+  g.restore();
+};
+
+/** cornflake chips flying off the slab on a 700 x 700 canvas; u = 0..1 */
+export const fxFlakes = (p: Pen, u: number) => {
+  const e = 1 - (1 - u) ** 2.2;
+  for (let i = 0; i < 12; i++) {
+    const a = rad(-160 + i * 26 + 12 * ((i * 0.618) % 1)), d = 40 + 260 * e * (0.5 + 0.5 * ((i * 0.37) % 1));
+    const x = 350 + d * Math.cos(a), y = 520 + d * 0.72 * Math.sin(a) + 190 * e * e;
+    const w = 26 * (1 - 0.45 * u) * (i % 3 === 0 ? 1.3 : 1);
+    p.poly(rrect(x - w, y - w * 0.42, x + w, y + w * 0.42, w * 0.3), "#c8b295", 3.2);
+    p.stroke([[x - w * 0.5, y], [x + w * 0.4, y + w * 0.12]], 2, "#8a745c");
+  }
+};
+
+/** hose spray fan on a 800 x 700 canvas; u = phase 0..1 (droplets leap) */
+export const fxSpray = (p: Pen, u: number) => {
+  for (let i = 0; i < 14; i++) {
+    const a = rad(-24 + i * 6.5), s = ((u + i * 0.071) % 1);
+    const d = 60 + 480 * s, x = 60 + d * Math.cos(a), y = 120 + d * Math.sin(a) + 250 * s * s;
+    const r = 8 + 12 * (i % 3 === 0 ? 1.4 : 1) * (1 - 0.4 * s);
+    p.ell(x, y, r, r * 1.35, "rgba(190,228,250,0.92)", 0);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = rad(-18 + i * 8), s = ((u * 1.2 + i * 0.21) % 1), d = 40 + 240 * s;
+    p.ell(60 + d * Math.cos(a), 120 + d * Math.sin(a) + 120 * s * s, 16, 22, "rgba(235,248,255,0.95)", 0);
+  }
+};
+
+/** wavy heat shimmer lines on a 600 x 400 canvas; u = phase 0..1 */
+export const fxSteam = (p: Pen, u: number) => {
+  for (let i = 0; i < 5; i++) {
+    const x0 = 90 + i * 105, off = 14 * Math.sin(u * Math.PI * 2 + i * 1.1);
+    const pts: P2[] = [];
+    for (let k = 0; k <= 10; k++) pts.push([x0 + off + 10 * Math.sin(k * 0.9 + u * 4 + i), 350 - k * 30]);
+    p.stroke(pts, 7, "rgba(255,235,205,0.5)");
+    p.stroke(pts.map(([x, y]) => [x + 12, y] as P2), 4, "rgba(255,250,235,0.35)");
+  }
+};
+
+/** cluster of crystal glints on a 700 x 500 canvas; u = phase 0..1 */
+export const fxGlitter = (p: Pen, u: number) => {
+  for (let i = 0; i < 11; i++) {
+    const x = 90 + (i * 379) % 520, y = 80 + (i * 227) % 340;
+    const s = Math.sin(Math.PI * ((u + i * 0.13) % 1)), r = (7 + 13 * ((i * 0.41) % 1)) * s;
+    if (r < 1) continue;
+    p.stroke([[x - r * 1.6, y], [x + r * 1.6, y]], 3.2, "#fffbe8");
+    p.stroke([[x, y - r * 1.6], [x, y + r * 1.6]], 3.2, "#fffbe8");
+    p.dot(x, y, r * 0.42, "#e8f4ff");
+  }
+};
+
+/** work boot mid-drag, side view on a 700 x 420 canvas (heel lifting, flakes flying ahead) */
+export const fxBoots = (p: Pen, u: number) => {
+  // upper + trouser cuff
+  p.poly([[150, 30], [300, 20], [310, 160], [140, 170]], "#3b4b6b", 9);
+  p.poly([[120, 150], [330, 140], [360, 240], [560, 262], [575, 320], [130, 330]], "#2c2c34", 11);
+  p.poly([[120, 300], [580, 292], [585, 340], [125, 350]], "#1c1c22", 8);
+  // laces
+  for (let i = 0; i < 4; i++) p.stroke([[175 + i * 38, 160 + i * 5], [195 + i * 38, 190 + i * 6]], 5, "#8a8a92");
+  // toe cap
+  p.ell(540, 275, 62, 46, "#232329", 8);
+  // dust puffs from the drag
+  for (let i = 0; i < 6; i++) {
+    const s = ((u + i * 0.19) % 1), x = 545 + s * 130, y = 300 - s * 60 - 20 * Math.sin(s * 3);
+    p.ell(x, y, 16 + 22 * s, 10 + 13 * s, `rgba(214,198,172,${(0.65 * (1 - s)).toFixed(2)})`, 0);
+  }
+};
+
+/** bread dough with a dry skin, on a 700 x 520 canvas (the analogy drawing on the board) */
+export const fxDough = (p: Pen) => {
+  // bowl
+  p.poly(rrect(120, 330, 580, 470, 40), "#b98c5c", 10);
+  p.ell(350, 332, 232, 42, "#d8ad78", 9);
+  // dough ball
+  p.ell(350, 270, 195, 130, "#ead9b2", 11);
+  // dry skin: cracked top layer
+  p.clip([[155, 250], [545, 250], [545, 175], [155, 175]], () => {
+    p.ell(350, 270, 195, 130, "#cdb285", 0);
+    for (const [a, b, c, d] of [[210, 240, 260, 205], [260, 205, 330, 220], [330, 220, 400, 195], [400, 195, 470, 230],
+      [240, 265, 300, 250], [300, 250, 375, 262], [375, 262, 450, 245]] as const)
+      p.stroke([[a, b], [c, d]], 6, "#6e5638");
+  });
+  // cloth lifted away at the corner
+  p.poly([[470, 130], [660, 90], [680, 200], [500, 225]], "#c25a58", 10);
+  p.poly([[470, 130], [560, 112], [575, 172], [488, 188]], "#d8726e", 0);
+  // little rising arrows under the skin (stopped)
+  for (const x of [270, 350, 430]) {
+    p.stroke([[x, 320], [x, 292]], 6, "#7a6248");
+    p.poly([[x - 9, 296], [x + 9, 296], [x, 278]], "#7a6248", 0);
+    p.stroke([[x, 276], [x, 266]], 5, "#9a8468");
+  }
+};
+
+/** soft mist droplets on a 700 x 500 canvas; u = phase */
+export const fxMist = (p: Pen, u: number) => {
+  for (let i = 0; i < 16; i++) {
+    const s = ((u * 0.7 + i * 0.09) % 1), x = 60 + (i * 271) % 580, y = 430 - s * 240;
+    const r = 12 + 26 * s;
+    p.ell(x + 20 * Math.sin(s * 4 + i), y, r, r * 0.8, `rgba(235,246,255,${(0.5 * (1 - s * 0.7)).toFixed(2)})`, 0);
+  }
 };

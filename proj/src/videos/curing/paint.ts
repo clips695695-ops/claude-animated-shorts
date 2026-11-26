@@ -718,3 +718,75 @@ export const chainHD = () => ctex("chainHD", 256, 1024, (g) => {
   }
 });
 
+
+// ---------------- curing-short textures ----------------
+/** fresh concrete slab: smooth grey paste with faint trowel swirls, aggregate specks, bleed-water mottle */
+export const concreteHD = () => ctex("concreteHD", 2048, 2048, (g, r) => {
+  g.fillStyle = "#b7b3ab"; g.fillRect(0, 0, 2048, 2048);
+  // large soft mottle
+  for (let i = 0; i < 26; i++) {
+    const x = r() * 2048, y = r() * 2048, rad = 180 + r() * 380;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    const v = r() * 0.5;
+    gr.addColorStop(0, `rgba(${v < 0.5 ? "160,157,150" : "196,192,183"},0.16)`);
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  // trowel swirls
+  for (let i = 0; i < 34; i++) {
+    const x = r() * 2048, y = r() * 2048, a0 = r() * 6.28, sp = 90 + r() * 160;
+    g.strokeStyle = `rgba(${r() < 0.5 ? "130,126,118" : "188,184,175"},0.14)`;
+    g.lineWidth = 26 + r() * 30; g.lineCap = "round";
+    g.beginPath();
+    for (let k = 0; k < 5; k++) g.arc(x + Math.cos(a0 + k) * 20, y + Math.sin(a0 + k) * 20, sp, a0 + k * 0.7, a0 + k * 0.7 + 0.9);
+    g.stroke();
+  }
+  // aggregate specks + pinholes
+  for (let i = 0; i < 520; i++) {
+    const x = r() * 2048, y = r() * 2048, s = 3 + r() * 9;
+    g.fillStyle = r() < 0.55 ? `rgba(112,106,98,${0.10 + r() * 0.12})` : `rgba(202,198,190,${0.10 + r() * 0.12})`;
+    g.beginPath(); g.ellipse(x, y, s, s * (0.6 + r() * 0.5), r() * 3, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 240; i++) {
+    g.fillStyle = `rgba(70,66,60,${0.10 + r() * 0.14})`;
+    g.beginPath(); g.arc(r() * 2048, r() * 2048, 1.6 + r() * 3, 0, 7); g.fill();
+  }
+});
+
+/** dry dusty concrete top layer: paler, chalky, with faint crazing */
+export const concreteDryHD = () => ctex("concreteDryHD", 2048, 2048, (g, r) => {
+  g.fillStyle = "#c9c3b6"; g.fillRect(0, 0, 2048, 2048);
+  for (let i = 0; i < 30; i++) {
+    const x = r() * 2048, y = r() * 2048, rad = 160 + r() * 360;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, `rgba(${r() < 0.5 ? "168,160,146" : "212,206,194"},0.15)`);
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 46; i++) { // chalky scuffs
+    const x = r() * 2048, y = r() * 2048;
+    g.fillStyle = `rgba(190,180,162,${0.12 + r() * 0.2})`;
+    g.beginPath(); g.ellipse(x, y, 30 + r() * 120, 16 + r() * 50, r() * 3, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 320; i++) {
+    g.fillStyle = `rgba(84,76,66,${0.08 + r() * 0.12})`;
+    g.beginPath(); g.arc(r() * 2048, r() * 2048, 1.4 + r() * 3.4, 0, 7); g.fill();
+  }
+});
+
+/** wet burlap / hessian weave */
+export const burlapHD = () => ctex("burlapHD", 512, 512, (g, r) => {
+  g.fillStyle = "#6e6350"; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 7) {
+    g.fillStyle = `rgba(${58 + Math.floor(r() * 26)},${52 + Math.floor(r() * 22)},${40 + Math.floor(r() * 18)},0.85)`;
+    g.fillRect(0, y, 512, 4);
+  }
+  for (let x = 0; x < 512; x += 7) {
+    g.fillStyle = `rgba(${94 + Math.floor(r() * 30)},${84 + Math.floor(r() * 26)},${64 + Math.floor(r() * 22)},0.7)`;
+    g.fillRect(x, 0, 4, 512);
+  }
+  for (let i = 0; i < 60; i++) {
+    g.fillStyle = `rgba(40,34,26,${0.10 + r() * 0.16})`;
+    g.fillRect(r() * 512, r() * 512, 3 + r() * 26, 3 + r() * 8);
+  }
+});

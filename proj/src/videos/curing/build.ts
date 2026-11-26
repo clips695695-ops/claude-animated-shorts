@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { D0 } from "./story";
-import { brick, rng, ctex, rep, facadeHD, roofHD, stoneHD } from "./paint";
+import { brick, rng, ctex, rep, facadeHD, roofHD, stoneHD, beam } from "./paint";
 import { twoTone } from "./shade";
 
 export type Kit = Record<string, THREE.Object3D>;
@@ -596,7 +596,7 @@ export const buildTown = (root: THREE.Object3D, kit: Kit, rays: Ray[] = []) => {
       let x = 8.5;
       while (x < 134) {
         const w = pick([7, 9]), h = pick([7, 8.4, 9.8]), cx = sx * (x + w / 2), cz = bank * 40.5;
-        house(b, cx, cz, away, w, 8, h, Math.floor(r() * 8));
+        if (!inSite(cx, cz)) house(b, cx, cz, away, w, 8, h, Math.floor(r() * 8));
         x += w + (r() < 0.25 ? 2.5 : 0.25);
       }
     }
@@ -605,7 +605,7 @@ export const buildTown = (root: THREE.Object3D, kit: Kit, rays: Ray[] = []) => {
       let z = 46;
       while (z < 150) {
         const w = pick([7, 9]), h = pick([7, 8.4, 9.8]);
-        if (!inChurch(sx * 10, bank * (z + w / 2))) house(b, sx * 10, bank * (z + w / 2), sx < 0 ? Math.PI / 2 : -Math.PI / 2, w, 8, h, Math.floor(r() * 8));
+        if (!inChurch(sx * 10, bank * (z + w / 2)) && !inSite(sx * 10, bank * (z + w / 2))) house(b, sx * 10, bank * (z + w / 2), sx < 0 ? Math.PI / 2 : -Math.PI / 2, w, 8, h, Math.floor(r() * 8));
         z += w + (r() < 0.2 ? 3 : 0.3);
       }
     }
@@ -614,7 +614,7 @@ export const buildTown = (root: THREE.Object3D, kit: Kit, rays: Ray[] = []) => {
       let x = 17 + r() * 4;
       while (x < 124) {
         const w = pick([7, 9]), h = pick([7, 8.4, 9.8]), cx = sx * (x + w / 2), cz = bank * (zf + 4 + r() * 2);
-        if (r() > 0.22 && !inPark(cx, cz) && !inMill(cx, cz) && !inChurch(cx, cz)) house(b, cx, cz, away, w, 8, h, Math.floor(r() * 8));
+        if (r() > 0.22 && !inPark(cx, cz) && !inMill(cx, cz) && !inChurch(cx, cz) && !inSite(cx, cz)) house(b, cx, cz, away, w, 8, h, Math.floor(r() * 8));
         x += w + 1 + r() * 4;
       }
     }
@@ -701,3 +701,154 @@ export const buildTown = (root: THREE.Object3D, kit: Kit, rays: Ray[] = []) => {
   b.build(root);
   sight = [];
 };
+
+// ---------------- the curing-short construction site ----------------
+// Slab + formwork, cement mixer, sand/gravel piles, bag stack, water tank, hose reel, burlap rolls,
+// and a half-built house shell (brick walls with openings, bare roof trusses, one scaffold lift).
+import { concreteHD, concreteDryHD, burlapHD, planksHD, beamHD } from "./paint";
+
+export const buildSite = (root: THREE.Object3D) => {
+  const b = new Batch();
+  const SY = D0 + 0.12;
+  const slabM = lam("slabHD", () => ({ map: rep(concreteHD(), 4, 4.5) }));
+  (slabM as THREE.MeshLambertMaterial).userData.base = new THREE.Color("#ffffff");
+  const curb = lam("curbStone", () => ({ map: stoneHD("curbHD") }));
+  const form = lam("formWood", () => ({ map: rep(beamHD(), 2, 0.35) }));
+  const wood = lam("siteWood", () => ({ map: beam() }));
+  const steel = twoTone(new THREE.MeshPhongMaterial({ color: "#6f7680", specular: "#9aa2ac", shininess: 40 }), 0.15) as THREE.Material;
+  const ironD = twoTone(new THREE.MeshPhongMaterial({ color: "#3d414c", specular: "#8a8a8a", shininess: 55 }), 0.15) as THREE.Material;
+  const yellow = lam("mixerYellow", () => ({ color: "#d9a32c" }));
+  const drum = lam("mixerDrum", () => ({ color: "#b25838" }));
+  const sand = lam("sandPile", () => ({ color: "#d8bf8c" }));
+  const gravel = lam("gravelPile", () => ({ color: "#9a958c" }));
+  const bag = lam("cementBag", () => ({ color: "#cfc6b4" }));
+  const tankM = lam("waterTank", () => ({ color: "#4e7fae" }));
+  const hoseM = lam("hoseGreen", () => ({ color: "#2f7a46" }));
+  const burlap = lam("burlapHD", () => ({ map: rep(burlapHD(), 2, 0.5) }));
+  const brickM = lam("siteBrick", () => ({ map: rep(brick(), 2, 1.2) }));
+  const lintel = lam("lintelStone", () => ({ color: "#d6c9b2" }));
+
+  // ---- slab: 16 x 20 m, top at SY, a thin skirt + kerb along the near edge ----
+  b.add(boxGeo(V(-2, D0 - 0.02, -58), V(14, SY, -38)), slabM);
+  b.add(boxGeo(V(-2.35, D0 - 0.05, -37.95), V(14.35, SY + 0.035, -37.55)), curb); // kerb at the street side
+  for (const [x0, x1, z0, z1] of [[-2.75, -2.25, -58.5, -37.6], [14.25, 14.75, -58.5, -37.6], [-2.75, 14.75, -58.5, -58.0]])
+    b.add(boxGeo(V(x0, D0, z0), V(x1, D0 + 0.34, z1)), form); // formwork boards still on
+
+  // ---- cement mixer ----
+  {
+    const m = new THREE.Matrix4().makeRotationY(0.55).setPosition(-8, D0, -42);
+    const U = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1)), yellow, m);
+    U(-0.75, 0.75, 0, 0.16, -0.6, 0.6); U(-0.62, -0.44, 0.16, 1.5, -0.5, -0.32); U(0.44, 0.62, 0.16, 1.5, -0.5, -0.32);
+    U(-0.62, -0.44, 0.16, 1.5, 0.32, 0.5); U(0.44, 0.62, 0.16, 1.5, 0.32, 0.5);
+    const dg = new THREE.CylinderGeometry(0.62, 0.42, 1.35, 14);
+    dg.rotateZ(Math.PI / 2 - 0.5); dg.rotateY(0.2);
+    b.add(dg, drum, m.clone().multiply(new THREE.Matrix4().makeTranslation(0.1, 1.75, 0)));
+    const mg = new THREE.CylinderGeometry(0.2, 0.26, 0.5, 10); mg.rotateZ(Math.PI / 2 - 0.5);
+    b.add(mg, ironD, m.clone().multiply(new THREE.Matrix4().makeTranslation(0.85, 1.35, 0)));
+    for (const s of [-1, 1]) {
+      const w = new THREE.CylinderGeometry(0.34, 0.34, 0.12, 14); w.rotateX(Math.PI / 2);
+      b.add(w, ironD, m.clone().multiply(new THREE.Matrix4().makeTranslation(-0.45, 0.34, s * 0.62)));
+    }
+    const cr = new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8); cr.rotateX(Math.PI / 2);
+    b.add(cr, ironD, m.clone().multiply(new THREE.Matrix4().makeTranslation(0.7, 1.05, 0)));
+  }
+
+  // ---- sand + gravel piles, bag stack ----
+  for (const [x, z, mat, h] of [[-11.6, -50, sand, 1.7], [-9.4, -53, gravel, 1.45]] as const) {
+    const c = new THREE.ConeGeometry(2.1, h, 18);
+    b.add(c, mat, new THREE.Matrix4().makeTranslation(x, D0 + h / 2, z));
+  }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 3 - (k % 2); i++)
+    b.add(boxGeo(V(-8.2 + i * 1.06, D0 + k * 0.38, -38.9), V(-7.3 + i * 1.06, D0 + 0.38 + k * 0.38, -37.9)), bag);
+
+  // ---- water tank on a trailer frame ----
+  {
+    const m = new THREE.Matrix4().makeRotationY(-0.25).setPosition(-8.5, D0, -37.2);
+    const tg = new THREE.CylinderGeometry(0.78, 0.78, 2.6, 16); tg.rotateZ(Math.PI / 2);
+    b.add(tg, tankM, m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 1.35, 0)));
+    b.add(boxGeo(V(-1.35, 0.42, -0.62), V(1.35, 0.62, 0.62)), ironD, m);
+    for (const s of [-1, 1]) {
+      const w = new THREE.CylinderGeometry(0.42, 0.42, 0.14, 14); w.rotateX(Math.PI / 2);
+      b.add(w, ironD, m.clone().multiply(new THREE.Matrix4().makeTranslation(-0.3, 0.42, s * 0.72)));
+    }
+    const pipe = new THREE.CylinderGeometry(0.09, 0.09, 1.5, 8);
+    b.add(pipe, ironD, m.clone().multiply(new THREE.Matrix4().compose(V(1.2, 1.15, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 1.15)), V(1, 1, 1))));
+  }
+
+  // ---- hose reel + coiled hose ----
+  {
+    const m = new THREE.Matrix4().makeRotationY(0.9).setPosition(15.6, D0, -50);
+    for (const s of [-1, 1]) b.add(boxGeo(V(-0.06, 0, s * 0.5 - 0.06), V(0.06, 1.05, s * 0.5 + 0.06)), ironD, m);
+    const drum2 = new THREE.CylinderGeometry(0.55, 0.55, 0.86, 16); drum2.rotateX(Math.PI / 2);
+    b.add(drum2, hoseM, m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0.72, 0)));
+    for (const y of [0.28, 1.16]) {
+      const r2 = new THREE.CylinderGeometry(0.66, 0.66, 0.07, 16); r2.rotateX(Math.PI / 2);
+      b.add(r2, ironD, m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, 0)));
+    }
+  }
+
+  // ---- burlap rolls stacked by the slab ----
+  for (let k = 0; k < 2; k++) for (let i = 0; i < 3 - k; i++) {
+    const r2 = new THREE.CylinderGeometry(0.31, 0.31, 1.9, 12); r2.rotateZ(Math.PI / 2);
+    b.add(r2, burlap, new THREE.Matrix4().makeTranslation(16.2, D0 + 0.32 + k * 0.6, -41.5 + i * 0.66 + k * 0.33));
+  }
+
+  // ---- half-built house shell: brick walls to 4.6 m, openings, bare trusses ----
+  {
+    const hx0 = -1.5, hx1 = 13.5, hz0 = -78, hz1 = -63.5, wh = 4.6, T = 0.42;
+    const wall = (x0: number, z0: number, x1: number, z1: number, y1 = wh) => b.add(boxGeo(V(x0, D0, z0), V(x1, D0 + y1, z1)), brickM);
+    // north wall (facing the slab) with a door gap + two window gaps
+    wall(hx0, hz0, hx0 + 4.2, hz0 + T);
+    wall(hx0 + 5.6, hz0, hx0 + 8.2, hz0 + T);
+    wall(hx0 + 10.6, hz0, hx1, hz0 + T);
+    wall(hx0 + 4.2, hz0, hx0 + 5.6, hz0 + T, 2.2); // door lintel piece below -> leave top open: fill above door
+    b.add(boxGeo(V(hx0 + 4.2, D0 + 3.2, hz0), V(hx0 + 5.6, D0 + wh, hz0 + T)), brickM);
+    // window heads (lintels)
+    for (const x of [hx0 + 4.2, hx0 + 8.2, hx0 + 10.6])
+      b.add(boxGeo(V(x - 0.1, D0 + 3.15, hz0 - 0.06), V(x + 0.12 + (x === hx0 + 8.2 ? 2.4 : 1.4), D0 + 3.4, hz0 + T + 0.06)), lintel);
+    // south + side walls (solid, with one window gap each)
+    wall(hx0, hz1 - T, hx1, hz1);
+    wall(hx0, hz0 + T, hx0 + T, hz1 - T);
+    wall(hx1 - T, hz0 + T, hx1, hz1 - T);
+    // trusses: five king-post frames
+    for (let k = 0; k < 5; k++) {
+      const z = hz0 + 1.4 + k * ((hz1 - hz0 - 2.8) / 4);
+      const beam = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, th = 0.17) => {
+        const a = V(ax, ay, az), bb = V(bx, by, bz);
+        const g = new THREE.BoxGeometry(th, a.distanceTo(bb), th);
+        const mm = new THREE.Matrix4().compose(a.clone().add(bb).multiplyScalar(0.5),
+          new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), bb.clone().sub(a).normalize()), V(1, 1, 1));
+        b.add(g, wood, mm);
+      };
+      const yE = D0 + wh - 0.15, yR = D0 + wh + 2.6;
+      beam(hx0 + 0.25, yE, z, (hx0 + hx1) / 2, yR, z);
+      beam((hx0 + hx1) / 2, yR, z, hx1 - 0.25, yE, z);
+      beam(hx0 + 0.25, yE, z, hx1 - 0.25, yE, z, 0.15);
+      beam((hx0 + hx1) / 2, yR, z, (hx0 + hx1) / 2, yE, z, 0.13);
+    }
+    // ridge + purlins
+    for (const [y, inset] of [[D0 + wh + 2.6, 0], [D0 + wh + 1.35, 1.6], [D0 + wh + 0.35, 3.1]] as const) {
+      b.add(boxGeo(V((hx0 + hx1) / 2 - 0.09, y - 0.09, hz0 + 0.4), V((hx0 + hx1) / 2 + 0.09, y + 0.09, hz1 - 0.4)), wood);
+      if (inset) for (const s of [-1, 1])
+        b.add(boxGeo(V((hx0 + hx1) / 2 + s * inset - 0.08, y - 0.08, hz0 + 0.4), V((hx0 + hx1) / 2 + s * inset + 0.08, y + 0.08, hz1 - 0.4)), wood);
+    }
+    // scaffolding on the south side: two lifts of poles + planks
+    for (const zz of [hz1 + 1.1, hz1 + 1.1, hz1 + 1.1]) void zz;
+    for (let k = 0; k < 4; k++) {
+      const x = hx0 + 1 + k * 4;
+      for (const zz of [hz1 + 0.5, hz1 + 1.7]) {
+        const pole = new THREE.CylinderGeometry(0.055, 0.055, 6.4, 8);
+        b.add(pole, ironD, new THREE.Matrix4().makeTranslation(x, D0 + 3.2, zz));
+      }
+    }
+    for (const y of [D0 + 2.1, D0 + 4.3]) {
+      b.add(boxGeo(V(hx0 + 0.7, y, hz1 + 0.35), V(hx1 - 0.7, y + 0.12, hz1 + 1.85)), form);
+      b.add(boxGeo(V(hx0 + 0.7, y + 1.05, hz1 + 1.75), V(hx1 - 0.7, y + 1.17, hz1 + 1.87)), form); // guard rail
+    }
+  }
+
+  b.build(root);
+};
+
+/** keep-out for buildTown: no houses on the building site */
+export const inSite = (x: number, z: number) => x > -22 && x < 28 && z > -86 && z < -33;

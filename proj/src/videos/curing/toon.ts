@@ -391,7 +391,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.shadedFill(dome, col, mul(col, SH_FELT), light, wt, 0.4);
     // brim: wide shallow ellipse band at the brim line
     const [b0x, b0y] = R([[cx + (side ? 10 * u : 0), yb + 2 * u]])[0];
-    p.ell(b0x, b0y, side ? 58 * u : 62 * u, 0.085 * HH, shade(col, 0.88), ow, side ? 0 : 180, side ? 360 : 360, deg);
+    p.ell(b0x, b0y - 2 * u, side ? 66 * u : 80 * u, 0.105 * HH, shade(col, 0.88), ow, side ? 0 : 178, side ? 360 : 362, deg);
     p.poly(dome, null, ow);
     // top ridge
     const [r0x, r0y] = R([[cx - (side ? 26 * u : 0), yb - 0.52 * HH]])[0];
@@ -873,16 +873,15 @@ export const fxCreak = (p: Pen, t: number) => {
 
 /** flat water ring (drawn top-down) on a 600 x 600 canvas; t in 0..1 */
 export const fxRing = (p: Pen, t: number) => {
-  // thin light water rings (white crest, pale blue trailing rings), thinning as they spread
   const g = p.g;
-  for (let k = 0; k < 3; k++) {
-    const u = t - k * 0.22;
+  for (let k = 0; k < 2; k++) {
+    const u = t - k * 0.34;
     if (u <= 0 || u >= 1) continue;
-    g.beginPath(); g.ellipse(300, 300, 60 + 230 * u, 60 + 230 * u, 0, 0, Math.PI * 2);
-    g.strokeStyle = k === 0 ? "#f6fcff" : "#cfe8fa"; g.lineWidth = 9 * (1 - u) + 3; g.stroke();
+    g.beginPath(); g.ellipse(300, 300, 70 + 220 * u, 70 + 220 * u, 0, 0, Math.PI * 2);
+    g.strokeStyle = k === 0 ? "rgba(246,252,255,0.75)" : "rgba(207,232,250,0.5)";
+    g.lineWidth = 5 * (1 - u) + 2; g.stroke();
   }
 };
-
 /** text-free sign on a 700 x 520 canvas: "no marching in step on the bridge". A bridge (deck + arch + piers), four
  *  identical pairs of marching legs in the same stride (in step), a bold red X over all of it. */
 export const fxSign = (p: Pen) => {
@@ -1012,18 +1011,22 @@ export const fxFlakes = (p: Pen, u: number) => {
 
 /** hose spray fan on a 800 x 700 canvas; u = phase 0..1 (droplets leap) */
 export const fxSpray = (p: Pen, u: number) => {
-  for (let i = 0; i < 14; i++) {
-    const a = rad(-24 + i * 6.5), s = ((u + i * 0.071) % 1);
-    const d = 60 + 480 * s, x = 60 + d * Math.cos(a), y = 120 + d * Math.sin(a) + 250 * s * s;
-    const r = 8 + 12 * (i % 3 === 0 ? 1.4 : 1) * (1 - 0.4 * s);
-    p.ell(x, y, r, r * 1.35, "rgba(190,228,250,0.92)", 0);
-  }
-  for (let i = 0; i < 4; i++) {
-    const a = rad(-18 + i * 8), s = ((u * 1.2 + i * 0.21) % 1), d = 40 + 240 * s;
-    p.ell(60 + d * Math.cos(a), 120 + d * Math.sin(a) + 120 * s * s, 16, 22, "rgba(235,248,255,0.95)", 0);
+  const g = p.g;
+  // faint mist cone from the nozzle
+  g.save(); g.translate(70, 130); g.rotate(rad(6));
+  const mg = g.createLinearGradient(0, 0, 480, 60);
+  mg.addColorStop(0, "rgba(210,238,252,0.30)"); mg.addColorStop(1, "rgba(210,238,252,0)");
+  g.fillStyle = mg; g.beginPath(); g.moveTo(0, -26); g.lineTo(520, -120); g.lineTo(520, 130); g.lineTo(0, 30); g.closePath(); g.fill(); g.restore();
+  // droplet streaks
+  for (let i = 0; i < 22; i++) {
+    const a = rad(-26 + (i % 11) * 5.6), s = ((u + i * 0.047) % 1);
+    const d = 50 + 500 * s, x = 60 + d * Math.cos(a), y = 130 + d * Math.sin(a) + 260 * s * s;
+    const len = 16 + 30 * s, w = 3.6 - 1.6 * s;
+    g.strokeStyle = `rgba(205,236,252,${0.85 - 0.45 * s})`; g.lineWidth = w; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - len * Math.cos(a), y - len * Math.sin(a) - 6 * s); g.stroke();
+    if (i % 3 === 0) { g.fillStyle = `rgba(232,247,255,${0.8 - 0.4 * s})`; g.beginPath(); g.ellipse(x, y, 3.2, 3.8, 0, 0, 6.3); g.fill(); }
   }
 };
-
 /** wavy heat shimmer lines on a 600 x 400 canvas; u = phase 0..1 */
 export const fxSteam = (p: Pen, u: number) => {
   for (let i = 0; i < 5; i++) {

@@ -251,13 +251,13 @@ const hoseCrew = (id: number, t: number, cam: CamInfo, out: Stage) => {
   const nx = dx - 1.05 + 0.35 * sweep, nz = dz - 0.75;
   for (let n = 0; n < 2; n++) {
     const u = q((t * 1.1 + n * 0.5) % 1, 30);
-    out.fx.push({ key: `spray${u}`, cw: 800, ch: 700, draw: (p) => fxSpray(p, u), x: nx, y: SY + 0.75, z: nz,
-      w: 2.6, h: 2.27, rot: -0.15 + 0.1 * sweep });
+    out.fx.push({ key: `spray${u}`, cw: 800, ch: 700, draw: (p) => fxSpray(p, u), x: nx - 0.5, y: SY + 0.9, z: nz - 0.35,
+      w: 1.8, h: 1.58, rot: -0.15 + 0.1 * sweep });
   }
-  for (let n = 0; n < 3; n++) {
-    const u = q(((t * 0.8 + n * 0.33) % 1), 30);
-    out.fx.push({ key: `ring${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: nx - 1.9 - 0.4 * sweep + n * 0.5, y: SY + 0.02, z: nz - 1.6 - n * 0.55,
-      w: 1.6 + 1.2 * u, h: 1.6 + 1.2 * u, flat: true });
+  for (let n = 0; n < 2; n++) {
+    const u = q(((t * 0.8 + n * 0.42) % 1), 30);
+    out.fx.push({ key: `ring${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: nx - 1.7 - 0.4 * sweep + n * 0.6, y: SY + 0.02, z: nz - 1.5 - n * 0.6,
+      w: 1.3 + 1.0 * u, h: 1.3 + 1.0 * u, flat: true });
   }
 };
 
@@ -408,16 +408,17 @@ const u2 = (x: number) => 1.1 * x;
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
+  const tt = s.tau ? s.tau(t) : t; // story time (shot 1 is a flash-forward to tau 27.2+)
   LNAME = s.light;
   findSun(cam, SUN);
-  if (s.crowd === "hose") hoseCrew(id, t, cam, out);
-  if (s.crowd === "site") siteCrew(t, cam, out);
-  if (s.crowd === "boot") bootBeat(id, t, cam, out);
-  if (s.crowd === "burlap") burlapCrew(t, cam, out);
-  if (s.crowd === "water") waterCrew(t, cam, out);
-  slabDamage(s.crack, t, out);
-  if (id === 3) heatHaze(t, out);
-  if (id === 10) crystals(t, out);
+  if (s.crowd === "hose") hoseCrew(id, tt, cam, out);
+  if (s.crowd === "site") siteCrew(tt, cam, out);
+  if (s.crowd === "boot") bootBeat(id, tt, cam, out);
+  if (s.crowd === "burlap") burlapCrew(tt, cam, out);
+  if (s.crowd === "water") waterCrew(tt, cam, out);
+  slabDamage(s.crack, tt, out);
+  if (id === 3) heatHaze(tt, out);
+  if (id === 10) crystals(tt, out);
   return out;
 };
 

@@ -19,7 +19,7 @@ const makeEntry = (w: number, h: number): Entry => {
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
   const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 1;
   return { cv, tex, w, h };
 };
 export class Pool {

@@ -6,7 +6,7 @@ cd /home/user/claude-animated-shorts/proj
 FF=node_modules/@ffmpeg-installer/linux-x64/ffmpeg
 export LD_LIBRARY_PATH=/tmp/al2023/lib
 export FONTCONFIG_PATH=/home/user/claude-animated-shorts/remotion-tmp/fonts
-PROPS='{"post":{"bloom":0.32,"dof":28,"grain":0.2,"msaa":1,"dpr":1,"vignette":0.22,"chroma":0.0012,"shadow":1024}}'
+PROPS='{"post":{"bloom":0.32,"dof":28,"grain":0.2,"msaa":1,"dpr":1,"vignette":0.22,"chroma":0.0012,"shadow":512}}'
 mkdir -p out/chunks
 TOTAL=2302
 SIZE=288

@@ -113,7 +113,7 @@ const vOf = (i: number) => i % 3;
 const seedOf = (i: number) => ((i * 5 + 3) % 7) + 1;
 /** drawing resolution by distance: [canvas w, h, scale from the 600 x 1000 design] */
 const tier = (d: number): [number, number, number] =>
-  d < 3.2 ? [1080, 1800, 1.8] : d < 6.5 ? [720, 1200, 1.2] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
+  d < 3.2 ? [600, 1000, 1.0] : d < 6.5 ? [450, 750, 0.8] : d < 16 ? [330, 550, 0.6] : [240, 400, 0.4];
 
 // ---------------- light ----------------
 const SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
@@ -160,7 +160,7 @@ const lidAt = (t: number, i: number, swaps: number[] = []) => {
   }
   return 0;
 };
-const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v, 24) : v));
+const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v, 8) : v));
 
 type Who = { i: number; o: Outfit; okey: string };
 const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place => {

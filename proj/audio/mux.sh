@@ -11,7 +11,7 @@ test -f audio/mix.wav || { echo "missing audio/mix.wav"; exit 1; }
 "$FF" -y -i out/cure_raw.mp4 -i audio/mix.wav \
   -map 0:v:0 -map 1:a:0 \
   -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6:5:5:0.0" \
-  -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p \
+  -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p \
   -c:a aac -b:a 192k -ar 48000 \
   -movflags +faststart -shortest out/curing_final.mp4
 "$FF" -hide_banner -i out/curing_final.mp4 2>&1 | grep -E "Duration|Stream" || true

@@ -28,3 +28,7 @@
   ("+3 dB music" convention as interpreted by the repo template).
 - Master: −15.0 LUFS integrated, true peak −1.2 dBTP, LRA 2.7 (own BS.1770 meter + ffmpeg ebur128
   cross-check in `proj/audio/cues.md`).
+
+## FINAL DELIVERABLE
+- **proj/out/curing_final.mp4** — 76.76 s (voice 76.44 s + tail), 1080×1920 (9:16) h264 crf 21 + AAC 48 kHz stereo, 212 MB. Rendered: 2,302 frames in 8 chunks (remotion 4.0.547, react 18.3.1, swangle, ink outlines + bloom/grade/grain/vignette/chroma), concat -c copy, lanczos+unsharp upscale from 540×960, muxed with proj/out/mix.wav (-15.0 LUFS / -1.2 dBTP; music +3 dB / SFX −6 dB / voice unchanged per standing rule).
+- Scripts: proj/audio/{timeline,music,sfx,mix}.py + mux.sh (reproducible). Audio cues: proj/out/cues.md.
